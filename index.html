@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>빈 동물병원 | 사랑과 따뜻함으로</title>
+    <style>
+        :root {
+            --main-green: #606C38;
+            --light-green: #A3B18A;
+            --warm-yellow: #FEFAE0;
+            --point-brown: #BC6C25;
+            --text-dark: #283618;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif; }
+        body { background-color: var(--warm-yellow); color: var(--text-dark); line-height: 1.6; overflow-x: hidden; }
+
+        /* ───── 헤더 ───── */
+        header {
+            position: fixed; top: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 20px;
+            background: rgba(255,255,255,0.93);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        .logo { font-size: 1.25rem; font-weight: 800; color: var(--main-green); cursor: pointer; letter-spacing: -0.5px; }
+
+        /* 햄버거 버튼 */
+        .hamburger {
+            display: none;
+            flex-direction: column; gap: 5px; cursor: pointer;
+            padding: 4px; border: none; background: none;
+        }
+        .hamburger span {
+            display: block; width: 24px; height: 2px;
+            background: var(--text-dark); border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        /* 데스크탑 nav */
+        nav ul { display: flex; list-style: none; gap: 24px; }
+        nav ul li a { text-decoration: none; color: var(--text-dark); font-weight: 600; font-size: 0.95rem; transition: 0.2s; }
+        nav ul li a:hover { color: var(--point-brown); }
+
+        /* 모바일 드롭다운 nav */
+        .mobile-nav {
+            display: none;
+            position: fixed; top: 58px; left: 0; right: 0;
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(12px);
+            z-index: 999;
+            padding: 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.35s ease, padding 0.2s;
+        }
+        .mobile-nav.open { max-height: 300px; padding: 10px 0; }
+        .mobile-nav ul { list-style: none; }
+        .mobile-nav ul li a {
+            display: block; padding: 14px 24px;
+            font-size: 1.05rem; font-weight: 600;
+            color: var(--text-dark); text-decoration: none;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: background 0.2s;
+        }
+        .mobile-nav ul li a:hover { background: var(--warm-yellow); color: var(--point-brown); }
+
+        /* ───── 섹션 공통 ───── */
+        section { padding: 100px 5% 60px; min-height: 100vh; display: none; }
+        section.active { display: block; animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ───── 메인(Hero) ───── */
+        #main {
+            min-height: 100svh; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('labrador.jpg') center/cover no-repeat;
+            color: white; text-align: center; padding: 0;
+        }
+        .hero-content { padding: 0 20px; }
+        .hero-content h1 { font-size: clamp(2rem, 7vw, 4rem); margin-bottom: 16px; line-height: 1.3; letter-spacing: -1px; }
+        .hero-content p  { font-size: clamp(1rem, 3.5vw, 1.4rem); margin-bottom: 28px; opacity: 0.92; }
+        .hero-btn {
+            display: inline-block; padding: 14px 32px;
+            background: var(--point-brown); color: white;
+            border-radius: 50px; font-size: 1rem; font-weight: 700;
+            cursor: pointer; border: none;
+            box-shadow: 0 4px 20px rgba(188,108,37,0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(188,108,37,0.5); }
+
+        /* ───── 의료진 ───── */
+        .section-title { text-align: center; font-size: clamp(1.8rem, 6vw, 2.5rem); color: var(--main-green); margin-bottom: 40px; letter-spacing: -0.5px; }
+        .doctor-container { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+        .doctor-card {
+            background: white; border-radius: 20px; overflow: hidden;
+            width: min(350px, 90vw);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .doctor-card:hover { transform: translateY(-10px); box-shadow: 0 16px 36px rgba(0,0,0,0.12); }
+        .doctor-card img { width: 100%; height: clamp(260px, 55vw, 400px); object-fit: cover; }
+        .doctor-info { padding: 24px; text-align: center; }
+        .doctor-info h3 { color: var(--main-green); font-size: 1.3rem; margin-bottom: 8px; }
+        .doctor-info p { font-size: 0.95rem; color: #555; line-height: 1.7; }
+
+        /* ───── 병원 소개 ───── */
+        .intro-text {
+            text-align: center; max-width: 720px; margin: 0 auto 40px;
+            font-size: clamp(0.95rem, 3vw, 1.15rem); line-height: 1.8;
+        }
+        .intro-text p + p { margin-top: 12px; }
+        .intro-badge {
+            display: inline-block; margin-top: 18px;
+            background: var(--point-brown); color: white;
+            padding: 10px 22px; border-radius: 50px;
+            font-weight: 700; font-size: 0.95rem;
+        }
+
+        /* 동물 그리드 */
+        .animal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(160px, 43vw), 1fr));
+            gap: 12px; width: 100%;
+        }
+        .animal-item {
+            position: relative; height: clamp(160px, 35vw, 260px);
+            overflow: hidden; border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .animal-item img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: all 0.5s ease; filter: grayscale(15%);
+        }
+        .animal-item:hover img, .animal-item:active img {
+            transform: scale(1.12) rotate(1.5deg);
+            filter: grayscale(0%);
+        }
+        .animal-name {
+            position: absolute; bottom: 10px; left: 10px;
+            background: rgba(0,0,0,0.58); color: white;
+            padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+        }
+
+        /* ───── 푸터 ───── */
+        footer {
+            background: var(--main-green); color: white;
+            padding: 40px 5%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 28px; text-align: center;
+        }
+        footer h3 { font-size: 1rem; margin-bottom: 6px; opacity: 0.85; }
+        footer p  { font-size: 0.9rem; line-height: 1.6; }
+
+        /* ───── 바텀 탭바 (모바일 전용) ───── */
+        .bottom-tab {
+            display: none;
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+            z-index: 1000;
+            height: 62px;
+        }
+        .bottom-tab ul {
+            list-style: none; display: flex; height: 100%;
+        }
+        .bottom-tab ul li {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 3px;
+        }
+        .bottom-tab ul li a {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            text-decoration: none; color: #888; font-size: 0.68rem; font-weight: 600;
+            transition: color 0.2s;
+        }
+        .bottom-tab ul li a .icon { font-size: 1.4rem; line-height: 1; }
+        .bottom-tab ul li a.active-tab { color: var(--main-green); }
+        .bottom-tab ul li a:active { color: var(--point-brown); }
+
+        /* ───── 반응형 미디어 쿼리 ───── */
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hamburger { display: flex; }
+            .mobile-nav { display: block; }
+
+            section { padding: 80px 4% 90px; } /* 바텀탭 여백 */
+            #main { padding: 0; }
+
+            .bottom-tab { display: block; }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-nav { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── 헤더 ── -->
+    <header>
+        <div class="logo" onclick="showSection('main')">빈 동물병원</div>
+
+        <!-- 데스크탑 nav -->
+        <nav>
+            <ul>
+                <li><a href="javascript:void(0)" onclick="showSection('doctors')">의료진 소개</a></li>
+                <li><a href="javascript:void(0)" onclick="showSection('about')">병원 소개</a></li>
+                <li><a href="javascript:void(0)">장비 소개</a></li>
+            </ul>
+        </nav>
+
+        <!-- 햄버거 (모바일) -->
+        <button class="hamburger" id="hamburger" aria-label="메뉴 열기" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </button>
+    </header>
+
+    <!-- 모바일 드롭다운 메뉴 -->
+    <div class="mobile-nav" id="mobileNav">
+        <ul>
+            <li><a href="javascript:void(0)" onclick="showSection('main');toggleMenu()">🏠 홈</a></li>
+            <li><a href="javascript:void(0)" onclick="showSection('doctors');toggleMenu()">👨‍⚕️ 의료진 소개</a></li>
+            <li><a href="javascript:void(0)" onclick="showSection('about');toggleMenu()">🐾 병원 소개</a></li>
+            <li><a href="javascript:void(0)" onclick="toggleMenu()">🔬 장비 소개</a></li>
+        </ul>
+    </div>
+
+    <!-- ── 메인 ── -->
+    <section id="main" class="active">
+        <div class="hero-content">
+            <h1>마음으로 치유하는<br>따뜻한 공간</h1>
+            <p>빈 동물병원은 아이들의 건강과<br>행복을 최우선으로 생각합니다.</p>
+            <button class="hero-btn" onclick="showSection('about')">병원 알아보기</button>
+        </div>
+    </section>
+
+    <!-- ── 의료진 소개 ── -->
+    <section id="doctors">
+        <h2 class="section-title">우리 동네 주치의</h2>
+        <div class="doctor-container">
+            <div class="doctor-card">
+                <img src="vet-dog.jpg" alt="유지예 대표원장">
+                <div class="doctor-info">
+                    <h3>유지예 대표원장</h3>
+                    <p>"아이들의 눈높이에서 소통하며<br>최선의 진료를 약속합니다."</p>
+                </div>
+            </div>
+            <div class="doctor-card">
+                <img src="vet-cat.jpg" alt="김도빈 대표원장">
+                <div class="doctor-info">
+                    <h3>김도빈 대표원장</h3>
+                    <p>"작은 떨림까지 세심하게 살피는<br>따뜻한 손길이 되겠습니다."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── 병원 소개 ── -->
+    <section id="about">
+        <h2 class="section-title">병원 소개</h2>
+        <div class="intro-text">
+            <p>사랑과 따뜻함으로 아이들을 치료하는 빈 동물병원입니다.</p>
+            <p>동물을 어린 아이처럼 생각하고 바라보는 두 명의 의료진과 동물 간호 선생님들이 함께합니다. 빈 동물병원을 믿고 찾아주셔서 감사합니다.</p>
+            <span class="intro-badge">✨ 특수 동물부터 반려동물까지, 모든 생명은 소중합니다.</span>
+        </div>
+
+        <div class="animal-grid">
+            <div class="animal-item"><img src="dog.jpg" alt="강아지"><div class="animal-name">강아지</div></div>
+            <div class="animal-item"><img src="cat.jpg" alt="고양이"><div class="animal-name">고양이</div></div>
+            <div class="animal-item"><img src="hamster.jpg" alt="햄스터"><div class="animal-name">햄스터</div></div>
+            <div class="animal-item"><img src="lizard.jpg" alt="도마뱀"><div class="animal-name">파충류(도마뱀)</div></div>
+            <div class="animal-item"><img src="turtle.jpg" alt="거북이"><div class="animal-name">파충류(거북이)</div></div>
+            <div class="animal-item"><img src="axolotl.jpg" alt="우파루파"><div class="animal-name">양서류(우파루파)</div></div>
+            <div class="animal-item"><img src="snake.jpg" alt="뱀"><div class="animal-name">파충류(뱀)</div></div>
+            <div class="animal-item"><img src="tarantula.jpg" alt="타란튤라"><div class="animal-name">절지동물(타란튤라)</div></div>
+        </div>
+    </section>
+
+    <!-- ── 푸터 ── -->
+    <footer>
+        <div>
+            <h3>⏰ 진료 시간</h3>
+            <p>평일 09:30 – 19:00<br>토요일 09:30 – 15:00</p>
+        </div>
+        <div>
+            <h3>📞 예약 문의</h3>
+            <p><a href="tel:021234567" style="color:white; text-decoration:none;">02-123-4567</a></p>
+        </div>
+        <div>
+            <h3>📍 오시는 길</h3>
+            <p>서울시 행복구<br>따스한로 123</p>
+        </div>
+    </footer>
+
+    <!-- ── 바텀 탭바 (모바일) ── -->
+    <nav class="bottom-tab" id="bottomTab">
+        <ul>
+            <li><a href="javascript:void(0)" onclick="showSection('main')" data-target="main" class="active-tab">
+                <span class="icon">🏠</span>홈
+            </a></li>
+            <li><a href="javascript:void(0)" onclick="showSection('doctors')" data-target="doctors">
+                <span class="icon">👨‍⚕️</span>의료진
+            </a></li>
+            <li><a href="javascript:void(0)" onclick="showSection('about')" data-target="about">
+                <span class="icon">🐾</span>병원 소개
+            </a></li>
+            <li><a href="tel:021234567">
+                <span class="icon">📞</span>전화 예약
+            </a></li>
+        </ul>
+    </nav>
+
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 바텀탭 활성화 표시
+            document.querySelectorAll('.bottom-tab a').forEach(a => {
+                a.classList.toggle('active-tab', a.dataset.target === id);
+            });
+        }
+
+        function toggleMenu() {
+            const btn = document.getElementById('hamburger');
+            const nav = document.getElementById('mobileNav');
+            btn.classList.toggle('open');
+            nav.classList.toggle('open');
+        }
+
+        // 메뉴 외부 클릭 시 닫기
+        document.addEventListener('click', (e) => {
+            const nav = document.getElementById('mobileNav');
+            const btn = document.getElementById('hamburger');
+            if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+                nav.classList.remove('open');
+                btn.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>
